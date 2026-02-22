@@ -1,0 +1,29 @@
+version: "3.8"
+services:
+  postercraftai-app:
+    build: .
+    ports:
+      - "3000:3001"
+    environment:
+      - NODE_ENV=production
+      - JWT_SECRET=0f936ac05a1c56f7173c31302a23aa6b496aa788c009ad78e28d93779e47f602
+      # 【已修复 1】: 将带有空格的 "PosterCraft AI" 改为全小写下划线 "postercraft_ai"
+      - DATABASE_URL=postgresql://postgres:mysecretpassword@postgres:5432/postercraft_ai?schema=public
+    depends_on:
+      - postgres
+
+  postgres:
+    # 【已修复 2】: 弃用 latest，固定使用 16-alpine 版本，完美避开 18 版本的挂载路径报错
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_PASSWORD=mysecretpassword
+      - POSTGRES_USER=postgres
+      # 【已修复 3】: 与上方 DATABASE_URL 保持一致，避免连不上
+      - POSTGRES_DB=postercraft_ai
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
