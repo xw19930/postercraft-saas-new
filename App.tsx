@@ -21,7 +21,9 @@ const App: React.FC = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isGalleryOpen, setIsGalleryOpen] = useState(false);
   const [publicConfig, setPublicConfig] = useState<any>(null);
-  const [currentLang, setCurrentLang] = useState<string>("zh");
+  
+  // 💡 1. 移除了 currentLang 状态，因为我们不再控制网站全局多语言
+  
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState<{url: string, title: string} | null>(null);
   const [result, setResult] = useState<GeneratedImage | null>(null);
@@ -36,7 +38,7 @@ const App: React.FC = () => {
     model: 'gemini-3-pro-image-preview',
     brandName: '',
     customRequirements: '',
-    language: currentLang,
+    language: 'zh', // 💡 修改点：初始化默认语言为中文（因为 currentLang 变量已删）
     visualStyle: 'auto',
     typographyStyle: 'auto',
   });
@@ -92,11 +94,11 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
+      {/* 💡 2. 修改 Header 传参：移除多语言相关属性，传入 contactInfo 和 shopUrl */}
       <Header 
           onOpenSettings={() => setIsSettingsOpen(true)} 
-          availableLanguages={publicConfig?.languages || []}
-          currentLang={currentLang}
-          onLangChange={setCurrentLang}
+          contactInfo={publicConfig?.contact_info}
+          shopUrl={publicConfig?.shop_url}
       />
       {publicConfig?.announcement && (
           <div className="bg-blue-600 text-white text-sm py-2 px-6 text-center font-medium">
@@ -116,6 +118,8 @@ const App: React.FC = () => {
           isGenerating={isGenerating}
           onGenerate={() => {}}
           onBatchGenerate={handleBatchGenerate}
+          // 💡 3. 新增传参：把后端拉取的多语言列表传给控制面板，用于动态渲染海报文案语言选项
+          availableLanguages={publicConfig?.languages || []}
         />
         <PreviewArea 
           singleResult={result} 

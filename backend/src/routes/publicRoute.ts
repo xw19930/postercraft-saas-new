@@ -1,15 +1,16 @@
-﻿import { Router, Response, Request } from "express";
+// backend/src/routes/publicRoute.ts
+import { Router, Response, Request } from "express";
 import prisma from "../utils/prisma";
 
 const router = Router();
 
-// 暴露给全站不需要登录就可以读取的配置，比如 "支持的多语言"、"站点公告" 等
 router.get("/config", async (req: Request, res: Response) => {
     try {
         const configs = await prisma.systemConfig.findMany({
             where: {
+                // 💡 修改点 1：把新加的两个 key 放进白名单
                 key: {
-                    in: ["system_languages", "announcement"] 
+                    in: ["system_languages", "announcement", "shop_url", "contact_info"] 
                 }
             }
         });
@@ -18,18 +19,11 @@ router.get("/config", async (req: Request, res: Response) => {
         
         let languages = [];
         try {
-            // 如果数据库没配，下发默认支持的这几个语言 (包含你的要求)
             languages = configMap["system_languages"] 
                 ? JSON.parse(configMap["system_languages"]) 
                 : [
                     { code: "zh", name: "简体中文" },
-                    { code: "en", name: "English" },
-                    { code: "ja", name: "日本語 (日语)" },
-                    { code: "ko", name: "한국어 (韩语)" },
-                    { code: "es", name: "Español (西班牙语)" },
-                    { code: "ms", name: "Bahasa Melayu (马来语)" },
-                    { code: "th", name: "ไทย (泰语)" },
-                    { code: "vi", name: "Tiếng Việt (越南语)" }
+                    { code: "en", name: "English" }
                   ];
         } catch (e) {
             languages = [{ code: "zh", name: "简体中文" }, { code: "en", name: "English" }];
@@ -37,7 +31,10 @@ router.get("/config", async (req: Request, res: Response) => {
 
         res.json({
             languages,
-            announcement: configMap["announcement"] || ""
+            // 💡 修改点 2：抹除数据库存 JSON 带来的多余双引号，并下发给前端
+            announcement: configMap["announcement"]?.replace(/^"|"$/g, '') || "",
+            shop_url: configMap["shop_url"]?.replace(/^"|"$/g, '') || "",
+            contact_info: configMap["contact_info"]?.replace(/^"|"$/g, '') || ""
         });
     } catch (error) {
         res.status(500).json({ error: "Failed to load public config." });
@@ -45,4 +42,3 @@ router.get("/config", async (req: Request, res: Response) => {
 });
 
 export default router;
-

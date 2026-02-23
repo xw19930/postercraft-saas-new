@@ -1,26 +1,24 @@
-﻿import React, { useState, useEffect } from "react";
-import { Coins, LogOut, User as UserIcon, Settings, ShieldAlert } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Coins, LogOut, User as UserIcon, Settings, ShieldAlert, HeadphonesIcon } from "lucide-react";
 import logoUrl from "../logo/logo.png";
 import { useAuth } from "../hooks/useAuth";
 import AuthModal from "./AuthModal";
 import RechargeModal from "./RechargeModal";
 
+// 💡 1. 修改 Props 接口，去掉多语言，加上联系方式和发卡网
 interface HeaderProps {
     onOpenSettings: () => void;
-    // 多语言的支持通过 props 引出回调
-    availableLanguages: any[];
-    currentLang: string;
-    onLangChange: (code: string) => void;
+    contactInfo?: string;
+    shopUrl?: string;
 }
 
-const Header: React.FC<HeaderProps> = ({ onOpenSettings, availableLanguages, currentLang, onLangChange }) => {
+const Header: React.FC<HeaderProps> = ({ onOpenSettings, contactInfo, shopUrl }) => {
   const { user, logout } = useAuth();
   
   const [showAuth, setShowAuth] = useState(false);
   const [showRecharge, setShowRecharge] = useState(false);
 
   useEffect(() => {
-     // 监听底层的弹窗事件
      const handleAuthWindow = () => setShowAuth(true);
      const handleNoCredit = () => setShowRecharge(true);
      window.addEventListener("UNAUTHORIZED_EVENT", handleAuthWindow);
@@ -43,24 +41,18 @@ const Header: React.FC<HeaderProps> = ({ onOpenSettings, availableLanguages, cur
           </div>
 
           <div className="flex items-center gap-4">
-             {/* 语言切换器 */}
-             {availableLanguages && availableLanguages.length > 0 && (
-                <div className="hidden md:block">
-                     <select 
-                       value={currentLang} 
-                       onChange={(e) => onLangChange(e.target.value)} 
-                       className="text-sm border-slate-200 rounded-lg px-2 py-1.5 focus:ring-blue-500 outline-none"
-                     >
-                        {availableLanguages.map(l => (
-                            <option key={l.code} value={l.code}>{l.name}</option>
-                        ))}
-                     </select>
+            
+            {/* 💡 2. 新增：动态显示客服联系方式 */}
+            {contactInfo && (
+                <div className="hidden md:flex items-center gap-1.5 text-sm font-medium text-slate-500 mr-2 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-100">
+                    <HeadphonesIcon className="w-4 h-4 text-indigo-400" />
+                    {contactInfo}
                 </div>
-             )}
+            )}
 
             {user ? (
-                // 登录状态
                 <div className="flex items-center gap-3">
+                    {/* 用户名与资产显示 */}
                     <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-700 bg-slate-50 px-3 py-1.5 rounded-full border border-slate-200">
                         <UserIcon className="w-4 h-4 text-slate-400"/>
                         {user.username}
@@ -86,12 +78,10 @@ const Header: React.FC<HeaderProps> = ({ onOpenSettings, availableLanguages, cur
                     </button>
                 </div>
             ) : (
-                // 游客状态
                 <div className="flex items-center gap-3">
                     <button onClick={() => setShowAuth(true)} className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-full text-sm font-bold transition-all">
                        登录 / 注册试用
                     </button>
-                    {/* 我们保留一个旧版的齿轮给还没登录的人配置本地 API（这是为了兼容单机诉求） */}
                     <button onClick={onOpenSettings} className="p-2 text-slate-400 hover:text-slate-600 transition-colors">
                        <Settings className="w-5 h-5"/>
                     </button>
@@ -103,7 +93,9 @@ const Header: React.FC<HeaderProps> = ({ onOpenSettings, availableLanguages, cur
       </header>
       
       {showAuth && <AuthModal onClose={() => setShowAuth(false)} onSuccess={() => setShowAuth(false)} />}
-      {showRecharge && <RechargeModal onClose={() => setShowRecharge(false)} />}
+      
+      {/* 💡 3. 把 shopUrl 传给充值弹窗 */}
+      {showRecharge && <RechargeModal onClose={() => setShowRecharge(false)} shopUrl={shopUrl} />}
     </>
   );
 };

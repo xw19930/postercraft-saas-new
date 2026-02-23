@@ -1,5 +1,5 @@
 # ====== Stage 1: Build Frontend ======
-FROM node:18-alpine AS frontend-builder
+FROM node:20-alpine AS frontend-builder
 WORKDIR /build/frontend
 COPY package.json package-lock.json* ./
 RUN npm install
@@ -7,7 +7,7 @@ COPY . .
 RUN npm run build
 
 # ====== Stage 2: Build & Start Backend ======
-FROM node:18-alpine
+FROM node:20-alpine
 WORKDIR /app
 
 # 安装 Prisma 依赖的 OpenSSL
@@ -27,5 +27,5 @@ COPY --from=frontend-builder /build/frontend/dist ./dist
 
 EXPOSE 3001
 
-# 合并启动命令：等待数据库响应、同步结构、启动服务
-CMD ["sh", "-c", "sleep 5 && npx prisma db push && npm start"]
+# 合并启动命令：等待数据库响应、同步结构（允许数据丢失以支持Schema变更）、启动服务
+CMD ["sh", "-c", "sleep 5 && npx prisma db push --accept-data-loss && npm start"]

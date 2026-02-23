@@ -6,7 +6,7 @@ const JWT_SECRET = process.env.JWT_SECRET || "fallback_secret_for_dev";
 export interface AuthRequest extends Request {
   user?: {
     id: number;
-    username: string;
+    email: string;
     role: "USER" | "ADMIN";
   };
 }

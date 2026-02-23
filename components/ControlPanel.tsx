@@ -6,6 +6,7 @@ import { ParsedPrompt } from '../utils/promptParser';
 import { analyzeImageAndGeneratePromptsUnified } from '../services/apiService';
 import { fileToBase64 } from '../utils/imageUtils';
 
+// 💡 修改点 1：在 Props 里加上 availableLanguages
 interface ControlPanelProps {
   prompt: string;
   setPrompt: (val: string) => void;
@@ -18,6 +19,7 @@ interface ControlPanelProps {
   isGenerating: boolean;
   onGenerate: () => void;
   onBatchGenerate: () => void;
+  availableLanguages: { code: string; name: string }[]; // 👈 新增
 }
 
 const ControlPanel: React.FC<ControlPanelProps> = ({
@@ -28,7 +30,8 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
   config,
   setConfig,
   isGenerating,
-  onBatchGenerate
+  onBatchGenerate,
+  availableLanguages // 💡 修改点 2：在此处接收传递过来的可用语言列表
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isSplitterOpen, setIsSplitterOpen] = useState(false);
@@ -75,9 +78,7 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
         onClose={() => setIsSplitterOpen(false)} 
         onSelect={() => {}} 
         onImportBatch={(items) => {
-          // 1. Update the generation queue
           setBatchQueue(items.map(it => ({ id: it.id, title: it.title, prompt: it.prompt, status: 'idle' })));
-          // 2. Sync the local state so if the user re-opens the modal, they see their EDITED version, not the old AI one.
           setSplitterParsedPrompts(items);
         }} 
         initialText={splitterReportText} 
@@ -152,14 +153,25 @@ const ControlPanel: React.FC<ControlPanelProps> = ({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <span className="text-xs font-medium text-slate-500 ml-1">语言</span>
+              <span className="text-xs font-medium text-slate-500 ml-1">海报文案语言</span>
               <select
                 value={config.language}
                 onChange={e => setConfig({ ...config, language: e.target.value as any })}
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-medium focus:ring-2 focus:ring-indigo-500/20"
               >
-                <option value="zh">CN 中文</option>
-                <option value="en">US English</option>
+                {/* 💡 修改点 3：动态渲染从后端拉取的语言列表 */}
+                {availableLanguages && availableLanguages.length > 0 ? (
+                  availableLanguages.map(lang => (
+                    <option key={lang.code} value={lang.code}>
+                      {lang.name}
+                    </option>
+                  ))
+                ) : (
+                  <>
+                    <option value="zh">CN 中文</option>
+                    <option value="en">US English</option>
+                  </>
+                )}
               </select>
             </div>
             <div className="space-y-1.5">

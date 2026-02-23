@@ -46,7 +46,7 @@ router.get("/dashboard", async (req: AuthRequest, res: Response) => {
 // ??????????????
 router.get("/users", async (req: AuthRequest, res: Response) => {
   try {
-    const users = await prisma.user.findMany({ select: { id: true, username: true, credits: true, role: true, createdAt: true } });
+    const users = await prisma.user.findMany({ select: { id: true, email: true, credits: true, role: true, createdAt: true } });
     res.json(users);
   } catch (error) {
     res.status(500).json({ error: "Failed to load users." });
